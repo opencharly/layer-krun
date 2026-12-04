@@ -52,6 +52,19 @@ The krun runtime host layer. The authoritative rulebook is the umbrella `AGENTS.
 - Builds are expensive (crun from source + a kernel). Both use cache mounts
   (`/var/cache/charly/krun-build`, `/var/cache/charly/krun-kernel`); keep them so a rebuild
   reuses the checkout and the kernel tree.
+- **The cache keeps the checkout, never the previous build's outputs.** `krun-crun` forces
+  the pinned commit, initializes the submodules, and cleans crun and every submodule
+  before `autogen.sh`. A reused tree carries the last build's `.version` and autoreconf
+  files, and git-version-gen then warns that the version string is out of date.
+- **Initialize the submodules before touching a submodule path.** libocispec declares
+  `AC_CONFIG_MACRO_DIR([m4])` without shipping `m4/`, so the step creates
+  `libocispec/m4` — after `submodule update`, because a directory created first makes the
+  submodule clone fail ("destination path … already exists").
+- **Name the package libkrun 1.x links: `libkrunfw5`.** The distro's `libkrunfw` is the 6.x
+  line and conflicts with it; pacman drops a conflicting name from the transaction with a
+  warning.
+- **A deploy is green only at 0 warnings.** A bed's `PASS` with `summary.yml` `warnings > 0`
+  is a red gate; read the warnings, do not stop at the result line.
 
 ## Landing
 

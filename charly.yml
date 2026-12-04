@@ -60,7 +60,10 @@ layer-krun:
                     - vulkan-virtio
                     - vulkan-swrast
                     - libkrun
-                    - libkrunfw
+                    # libkrunfw5 is the 5.x guest-kernel library libkrun 1.x links
+                    # (libkrunfw.so.5). The distro's `libkrunfw` is the 6.x line, which
+                    # conflicts with it, so pacman drops it from the transaction.
+                    - libkrunfw5
         plan:
             - run: create the directory the render-server path lives in
               mkdir: /usr/libexec
@@ -87,8 +90,18 @@ layer-krun:
                     git clone https://github.com/containers/crun "$src"
                   fi
                   git -C "$src" fetch origin
-                  git -C "$src" checkout --detach "$commit"
+                  git -C "$src" checkout --force --detach "$commit"
+                  git -C "$src" submodule update --init --recursive --force
+                  # The cached tree is rebuilt from a pristine checkout: the previous
+                  # build's outputs (autoreconf files, .version) make git-version-gen
+                  # report its version string "out of date".
+                  git -C "$src" clean -ffdxq
+                  git -C "$src" submodule foreach --quiet --recursive 'git clean -ffdxq'
                   cd "$src"
+                  # libocispec declares AC_CONFIG_MACRO_DIR([m4]) without shipping the
+                  # directory; autogen.sh creates crun's own m4/ but not libocispec's, so
+                  # aclocal warns "couldn't open directory 'm4'" as autoreconf recurses.
+                  mkdir -p libocispec/m4
                   ./autogen.sh
                   ./configure --prefix=/usr --with-libkrun
                   make -j"$(nproc)"

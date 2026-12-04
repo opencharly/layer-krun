@@ -99,5 +99,4 @@ kernel is selected with `krun.custom_kernel` plus `kernel_path=/krun/vmlinux`,
   optional nested-virt step, the guest-kernel build, and the checks.
 - `config-libkrunfw-crabbox.fragment` — the committed kernel config fragment.
 - `AGENTS.md` — the repo-specific rules.
-- `CHANGELOG/` — per-CalVer release history, written by `tag-on-merge` from the PR body.
-- `.github/workflows/tag-on-merge.yml` — the org CalVer tag + `CHANGELOG/` caller.
+- `.github/workflows/tag-on-merge.yml` — the org CalVer tag caller.
